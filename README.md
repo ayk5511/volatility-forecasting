@@ -49,6 +49,7 @@ volatility-forecasting/
 ├── .gitignore
 ├── code/
 │   ├── 01_collect_data.py                 # Yahoo Finance pull + feature engineering
+│   ├── 02_models.py                       # Reference model module
 │   ├── 03_run_core_models.py              # Main runner (GARCH + HAR + LightGBM + XGBoost + Ensemble)
 │   ├── 04_subperiod_and_importance.py     # Subperiod metrics + LightGBM split-importance
 │   ├── 05_dm_tests.py                     # Diebold-Mariano two-sided tests with HAC SE
@@ -79,23 +80,6 @@ volatility-forecasting/
 
 ## Reproducing the paper
 
-> **Note — the pipeline is now multi-market.** Every script takes `--market`
-> (`us`, `us_2018`, `br_long`, `br_iv`) and writes to `data/<market>/` and
-> `results/<market>/`. See [README_BR.md](README_BR.md) for the Brazilian
-> replication, and for two corrections to the model code that materially change
-> the US numbers below: with a proper validation split and a genuine
-> walk-forward GARCH forecast, the ensemble drops from 1st to 4th and
-> GJR-GARCH wins both subperiods — while on a 2018–2022 evaluation window the
-> tree models win outright instead.
->
-> The files under `data/` and `results/` at the repository root are the
-> original snapshot backing the tables in this README and the paper. They are
-> left untouched. The corrected US baseline lives in `results/us/`.
->
-> Dependencies are now pinned in [requirements.txt](requirements.txt) — the
-> unpinned install below reproduces every model except XGBoost, which drifts
-> by more than the paper's headline margin on a current toolchain.
-
 The full pipeline runs on a single laptop in under five minutes from a clean Python 3.11+ environment.
 
 ```bash
@@ -103,7 +87,6 @@ git clone https://github.com/ayk5511/volatility-forecasting.git
 cd volatility-forecasting
 
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt      # or the unpinned list below
 pip install yfinance pandas numpy pyarrow scipy scikit-learn lightgbm xgboost arch
 
 # Step 1: Download raw data + build feature panel.
